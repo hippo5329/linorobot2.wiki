@@ -1,8 +1,8 @@
 # Troubleshooting
 
-Gotchas found while building and testing [Console](Console) against real
-launch files (not yet verified against real hardware -- see the note at the
-bottom).
+Gotchas found while building and testing [Console](Console) -- against real
+launch files, and against a real Docker/Podman Gazebo simulation run (see
+the note at the bottom for what's verified vs. not yet).
 
 ## "Two things are fighting over the serial port / UDP port"
 
@@ -63,12 +63,40 @@ project. `xv11` and the old `ldlidar` package are stuck on whatever
 `/dev/ttyUSBx`/`/dev/ttyACMx` the kernel happens to assign, which can change
 across reboots or reconnects if other USB-serial devices are also attached.
 
+## Docker/Podman: `gz sim`'s GUI process crashes with an X11 authorization error
+
+`bringup`/`gazebo`/`slam`/`navigate`/`rviz`/`rviz-nav` all extend the `base`
+service, which reads `DISPLAY` straight from whatever shell environment ran
+`docker compose up` (`environment: - DISPLAY=${DISPLAY}`) -- it isn't set to
+anything by the compose file itself. linorobot2's own Tmuxinator profiles
+always `export DISPLAY=:200` before starting any of these (`:200` is the
+virtual display the `kasmvnc` service owns and streams to a browser). Skip
+that and a GUI-producing service like `gz sim -g` doesn't just fail to
+render -- it aborts outright ("Authorization required, but no authorization
+protocol specified", exit code 134). Console's own service-start button
+always sets `DISPLAY=:200` for exactly this reason; if you're running
+`docker compose up <service>` by hand, export it first.
+
+## Heredocs silently swallow every command after them
+
+If you're extending Console's command-building code (or writing your own
+shell automation around this project) and a multi-step command that writes
+a file via `cat > file << 'EOF' ... EOF` then chains more steps with
+` && next-command` on the **same line** as the closing `EOF`: don't. A
+heredoc terminator has to be alone on its own line, or bash never recognizes
+it as the terminator and keeps consuming everything after it -- including
+your actual next command -- as more heredoc body. It fails silently (exit
+code 0, the "later" steps just never ran) rather than throwing an obvious
+error, so it's easy to miss. Found this the hard way building Console's
+Docker install path and Teleop's joystick-config writer -- both write a
+heredoc then immediately chain a follow-up command. Fix: put the next
+command on its own line (newline, not ` && `) after a heredoc closes.
+
 ---
 
-**Note**: these are launch-file/architecture findings from reading the
-actual source, verified to the extent Console's own smoke tests exercise
-them (server endpoints, command generation, `import_config` parsing against
-real config-engine-generated headers). Full real-hardware verification of
-Console's Bringup/Teleop/SLAM/Navigation/Calibration/Docker flows is still
-pending -- if something here doesn't match what you see on your robot,
-that's useful to know.
+**Note**: the launch-file/architecture findings above come from reading the
+actual source. The Docker/Podman path (image build, `kasmvnc` + `gazebo`
+services, `/scan` and `/clock` publishing) has been verified end-to-end
+against a real Gazebo simulation. Bringup/Teleop/SLAM/Navigation/Calibration
+on **real hardware** are still pending -- if something here doesn't match
+what you see on your robot, that's useful to know.
