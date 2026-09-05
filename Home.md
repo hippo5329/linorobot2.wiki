@@ -1,1 +1,52 @@
-Welcome to the linorobot2 wiki!
+# linorobot2 (hippo5329 fork) wiki
+
+This wiki covers what's specific to **this fork** and to things the
+[official documentation site](https://linorobot.github.io/linorobot2/) either
+doesn't cover yet or documents at a level that doesn't survive contact with
+real hardware. For general ROS2/Nav2/linorobot2 concepts (base controller,
+odometry, transforms, mapping, navigation), the official docs are the better
+starting point -- this wiki tries not to duplicate them.
+
+## Start here
+
+- **[Console](Console)** -- a one-click browser UI for install, bringup,
+  teleop, SLAM/navigation, magnetometer calibration, and visualization. If
+  you're setting up a robot on this fork, start here rather than typing
+  `ros2 launch` commands by hand.
+- **[Docker and Podman](Docker-and-Podman)** -- using linorobot2's own
+  `docker/docker-compose.yaml`, either directly or through Console's
+  Docker/Podman install mode.
+
+## Reference / gotchas
+
+These pages exist because the answer wasn't documented anywhere and took
+reading the actual launch files to find out:
+
+- **[Launch File Internals](Launch-File-Internals)** -- what
+  `bringup.launch.py` actually starts (including its own micro-ROS agent),
+  which values in `lasers.launch.py`/`navigation.launch.py` are real launch
+  arguments vs. hardcoded literals with no override point, and what that
+  means for anything built on top of these launch files.
+- **[LiDAR over WiFi UDP](LiDAR-over-WiFi-UDP)** -- how
+  `linorobot2_hardware`'s firmware-side raw UDP relay works, and how to
+  actually consume it on the ROS2 side (nothing else documents this).
+- **[Troubleshooting](Troubleshooting)** -- a running list of gotchas found
+  while building and testing Console against real hardware.
+
+## ROS2 distro support
+
+Upstream maintains a separate branch per ROS2 distro. This fork's tooling
+([Console](Console) included) is written to avoid needing that: everything
+reads `$ROS_DISTRO` from the environment at run time (clone/branch selection,
+package names, etc.) rather than hardcoding a distro name, so the same
+branch works across whichever active ROS2 release is actually sourced on the
+machine it's running on, instead of maintaining parallel per-distro branches.
+
+## Related
+
+- [linorobot2_hardware](https://github.com/linorobot/linorobot2_hardware) --
+  the microcontroller/firmware side (config-engine, the web UI for
+  generating firmware config, flashing, and running the micro-ROS agent).
+- [Official linorobot2 documentation](https://linorobot.github.io/linorobot2/)
+  -- installation, base controller, odometry, sensors, transforms, mapping,
+  navigation.
