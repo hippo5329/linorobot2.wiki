@@ -233,6 +233,12 @@ If the Docker agent is unchecked or native mode is active, Console uses:
 `~/uros_ws` is shared with config-engine's own convention, so the build only
 ever has to happen once regardless of which tool triggers it first.
 
+### 3. Port Conflict Detection & Lifecycle Management
+Before launching an agent, Console and the Configuration Engine run proactive checks (`/api/agent/port_check`) to detect if an existing background agent, container, or serial monitor is holding the port. Conflicting processes can be released with 1-click (`/api/agent/port_release`), terminating lingering instances with `SIGTERM`/`SIGKILL` and pausing 500ms for serial driver release.
+
+### 4. Rootless Docker & Podman Daemon Support
+Both tools support rootless container daemons (`dockerd-rootless` and rootless `podman`), ensuring all mounted configuration files in `~/.config/linorobot2/` and generated code retain normal user permissions (`UID 1000`) rather than root ownership.
+
 ## Visualization: KasmVNC & noVNC
 
 Most robot computers are headless. Console supports two visualization methods:

@@ -32,6 +32,23 @@ differs from the runtime env vars.
    file in place (`docker compose`/`podman compose` merge `*.override.yaml`
    automatically).
 
+## Rootless Docker & Podman Daemon Best Practices
+
+When running development containers and micro-ROS agents on Linux, always prefer **Rootless Docker** or **Rootless Podman**:
+- **Host Permission Isolation**: Rootless containers map UID 0 inside the container to the unprivileged host user (`UID 1000`), ensuring all build artifacts and logs remain editable without `sudo`.
+- **Systemd User Linger**: Ensure user lingering is enabled via `loginctl enable-linger $USER` so background agent services persist across terminal disconnects.
+- **Socket Configuration**: Point docker clients to `export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/docker.sock"`.
+
+## micro-ROS Agent Port Conflict Resolution
+
+Before launching a containerized micro-ROS agent, ensure no competing process is holding the serial port:
+```bash
+# Check and kill lingering processes on the port
+fuser -k -TERM /dev/ttyUSB0 || fuser -k -TERM /dev/ttyACM0
+# Allow kernel serial driver to settle
+sleep 0.5
+```
+
 ## Dedicated Console Docker Compose Stack
 
 To prevent modifying upstream `docker/` configuration files, Console ships its own
