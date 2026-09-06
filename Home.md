@@ -16,6 +16,11 @@ starting point -- this wiki tries not to duplicate them.
 - **[Docker and Podman](Docker-and-Podman)** -- using linorobot2's own
   `docker/docker-compose.yaml`, either directly or through Console's
   Docker/Podman install mode.
+- **[Nav2 Customization Guide](Nav2-Customization-Guide)** -- the parameter
+  reference behind Console's Nav2 editor and AI Tuning Studio: multi-distro
+  Nav2 parity, drive-specific EKF fusion, SLAM Toolbox tuning, and the
+  physics behind the costmap-inflation / goal-tolerance / acceleration
+  numbers (with the upstream-issue fixes that motivated them).
 
 ## Reference / gotchas
 

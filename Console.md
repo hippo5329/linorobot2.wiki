@@ -58,6 +58,53 @@ YAML Parameter Editor** with dedicated per-distro configurations (`nav2_jazzy.ya
 modular `launch_nav2.py` Python launcher, allowing full runtime parameter customization
 (footprint, planner tolerances, and costmap inflation radiuses) without hardcoded launch locks.
 
+The same tab also hosts two studios built on `patcher.py` (a stdlib YAML text
+patcher -- no `pyyaml` dependency -- that edits `nav2_*.yaml`, `ekf_*.yaml`, and
+`slam.yaml` in place, preserving comments and key order):
+
+- **AI Navigation, SLAM & EKF Tuning Studio** -- three ways in:
+  1. *AI Robotics Tuning Assistant* -- type a plain-language symptom
+     ("robot overshoots the goal", "map keeps spinning during SLAM", "heavy
+     robot jerks on start", "can't get through the doorway") and
+     `analyze_robotics_ai()` (in `server.py`) returns a diagnosis, a list of
+     recommendations, and concrete `nav2_patch` / `ekf_patch` / `slam_patch`
+     deltas you can one-click apply. It recognises the drift / overshoot /
+     unreachable-destination / rotation classes plus several upstream issue
+     signatures -- #113 & #67 (map spinning from a vibrating IMU: sets
+     `fuse_imu_yaw=false`, `two_d_mode=true`, 50 Hz EKF), #37 (obstacles not
+     clearing: `raytrace_range` > `obstacle_max_range`), #76 (heavy-robot
+     jerk: 1.0 m/s^2 accel ramps), #12 & #15 (immediate recovery loops:
+     realistic goal tolerances + steep inflation decay).
+  2. *Tuning Presets* -- nine expert bundles from `patcher.PRESETS`:
+     `standard_diff`, `mecanum_omni`, `cautious_indoor`, `fast_open_space`,
+     `anti_drift`, `anti_overshoot`, `destination_guarantee`,
+     `smooth_rotation`, `high_res_slam`. Served at `GET /api/presets`.
+  3. *Interactive sliders* -- direct numeric control over velocity/accel
+     limits, goal tolerances, inflation, EKF frequency, `v_y` / IMU-yaw
+     fusion toggles, SLAM resolution -- applied via
+     `POST /api/{nav2,ekf,slam}_config/patch`.
+- **AI Custom Robot Builder Studio** -- describe a chassis (drive type, wheel
+  diameter, track width, wheelbase, lidar, environment) or pick a template
+  chip; `generate_custom_robot_specs()` derives kinematics and emits a full
+  matched stack (base params, drive-specific EKF, Nav2, SLAM, sensor bringup)
+  for one-click deploy. Endpoint `POST /api/ai/robot_builder`.
+
+**Drive-specific EKF** -- `ekf_2wd.yaml` / `ekf_4wd.yaml` set `odom0_config`
+`v_y = false` (differential/skid robots must not fuse lateral velocity -- wheel
+slip during in-place spins otherwise integrates into phantom sideways drift,
+upstream #113 / #67); `ekf_mecanum.yaml` sets `v_y = true` for holonomic
+strafing. All three run at 50 Hz with `two_d_mode: true` and fuse IMU angular
+velocity only (orientation yaw disabled to keep a noisy MPU6050 from injecting
+raw yaw).
+
+**Unified navigation / SLAM launch** -- `linorobot2_navigation/launch/navigation.launch.py`
+is a single `OpaqueFunction` launcher taking `slam:=true|false`, `distro`,
+`base`, `params_file`, `slam_params_file`, `map`, `sim`, and initial-pose
+arguments; it auto-selects `navigation_<distro>[_mecanum].yaml` and the
+matching RViz profile. `slam.launch.py` is a thin alias that calls it with
+`slam:=true`. See the [Nav2 Customization Guide](Nav2-Customization-Guide) for
+the parameter reference and the physics behind the numbers.
+
 **Calibration** -- wraps `robot_calibration`'s `magnetometer_calibration`
 node. Resulting bias values are shown for manual copy into config-engine's
 `MAG_BIAS` field (no automatic sync between the two tools, by design).
