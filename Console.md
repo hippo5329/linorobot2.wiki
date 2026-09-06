@@ -66,6 +66,12 @@ works from any browser on the network, unlike the LiDAR driver's own bundled
 `view_*` launch files (which just open a local RViz window on the robot
 computer's own display).
 
+**Firmware (robot_config_engine)** -- launches `linorobot2_hardware`'s own
+configuration engine, either inside a `python:3.11-slim` Docker container
+(pre-installing PlatformIO, git, CMake, and build-essential so no toolchains are
+needed on the host) or natively via host Python. Supports remote execution over
+SSH (`user@robot-computer`) with interactive TTY passthrough.
+
 **Settings** -- workspace path (default `~/linorobot2_ws`, works with any
 directory) and micro-ROS agent transport/device/baud, plus manual
 find-or-build-then-launch controls for the agent (used on its own, not
@@ -74,9 +80,20 @@ assume Bringup is already running elsewhere).
 
 ## Micro-ROS agent handling
 
-Console never uses `install.bash`'s `install_microros`/`setup_microros_agent`
-route (the `micro_ros_setup` package). Instead it mirrors config-engine's own
-already-working approach:
+Console supports both containerized execution (default when Docker is available)
+and native execution with transparent fallbacks.
+
+### 1. Docker Agent (Zero Source Build)
+When Docker is available or the **"Use Docker for micro-ROS agent"** checkbox is checked
+in Settings, Console completely skips source compilation (`colcon build` in `~/uros_ws`).
+It pulls the official `microros/micro-ros-agent:$ROS_DISTRO` image (falling back to
+`:rolling` if unreleased) and launches:
+```bash
+docker run --rm --net=host --privileged -v /dev:/dev --device <port> -e ROS_DOMAIN_ID=0 microros/micro-ros-agent:<distro> serial --dev <port> -b <baud>
+```
+
+### 2. Native Fallback Chain
+If the Docker agent is unchecked or native mode is active, Console uses:
 
 1. Check whether `micro_ros_agent` is already available (`ros2 pkg prefix
    micro_ros_agent`) -- covers both a system package and a workspace already
@@ -89,13 +106,15 @@ already-working approach:
 `~/uros_ws` is shared with config-engine's own convention, so the build only
 ever has to happen once regardless of which tool triggers it first.
 
-## RViz via noVNC
+## Visualization: KasmVNC & noVNC
 
-Most robot computers are headless. The "Visualize" card on the SLAM & Nav
-tab runs RViz against an Xvfb virtual display, exposes it over `x11vnc`, and
-fronts that with `websockify`/noVNC so it's viewable as a plain browser page
-from any machine on the network -- the native (no Docker) equivalent of the
-`kasmvnc` service in linorobot2's own `docker/docker-compose.yaml`. It's
+Most robot computers are headless. Console supports two visualization methods:
+- **Docker / Simulation path**: The `kasmvnc` service runs on port `3000` (`DISPLAY=:200`),
+  streaming the virtual desktop directly to any browser. Console features a one-click
+  **"Open VNC Display (:3000) ↗"** button with dynamic hostname resolution. Both Gazebo Sim
+  and RViz render into this shared X11 display via `/tmp/.X11-unix`.
+- **Native install path**: The "Visualize" card on the SLAM & Nav tab runs RViz against an
+  Xvfb virtual display, exposed over `x11vnc` and `websockify`/noVNC. It's
 meaningfully heavier than the rest of Console (RViz is a full Qt/OpenGL app)
 -- on a small SBC (4GB-RAM class), prefer the plain `/scan` canvas viewer
 unless you need the full map/costmap/TF view.

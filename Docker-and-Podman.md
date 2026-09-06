@@ -42,16 +42,43 @@ Console resolves this at run time:
 if command -v podman-compose >/dev/null 2>&1; then COMPOSE="podman-compose"; else COMPOSE="podman compose"; fi
 ```
 
-## Visualization: KasmVNC, not RViz-over-noVNC
+## Visualization: KasmVNC & Display Sharing
 
 The `kasmvnc` service (`lsiobase/kasmvnc:alpine321`, host networking,
-`DISPLAY=:200`) streams the whole virtual display to a browser at
-`http://<host_ip>:3000`. This is the Docker-path equivalent of Console's own
-native Xvfb+x11vnc+noVNC "Visualize" card (see [Console](Console)) -- if
-you're running the Docker/Podman path, use `kasmvnc`, since it's already
-included and already covers Gazebo as well as RViz. Console's native noVNC
-feature exists for the *native* install path, which has no equivalent
-built in.
+`DISPLAY=:200`) streams the complete virtual desktop to a browser at
+`http://<host_ip>:3000`. Console provides a direct **"Open VNC Display (:3000) ↗"** button.
+
+### X11 Socket Sharing for Gazebo Sim & RViz
+To enable GUI services (`gazebo`, `rviz`, `rviz-nav`) to render into the
+virtual display without X11 crashes, `docker-compose.override.yaml` binds
+the X11 socket directory:
+```yaml
+services:
+  kasmvnc:
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+```
+When `kasmvnc` initializes `DISPLAY=:200`, the UNIX domain socket `/tmp/.X11-unix/X200`
+is exposed to the host and all sibling containers extending `base`.
+
+### Verified Simulation Stack
+Running Gazebo with `DISPLAY=:200 docker compose up -d gazebo` runs `turtlebot3_world`
+at 100% real-time factor, publishing:
+- `/clock`: Simulation time synchronization.
+- `/odom/unfiltered`: Simulated differential drive odometry.
+- `/imu/data`: Linear acceleration with gravitational vector and angular velocity.
+- `/scan`: 360-degree simulated LiDAR laser scans against obstacles.
+- `/camera/*`: RGB and depth camera image streams.
+
+## Containerized micro-ROS Agent (Zero Source Build)
+
+Instead of compiling `micro_ros_agent` from source inside `~/uros_ws` (which requires
+lengthy `colcon build` passes), use the official container image:
+```bash
+docker run --rm --net=host --privileged -v /dev:/dev -e ROS_DOMAIN_ID=0 microros/micro-ros-agent:$ROS_DISTRO serial --dev /dev/ttyUSB0 -b 921600
+```
+This is fully automated in Console's Settings tab and Config Engine Phase 2/9,
+falling back to `:rolling` if the distribution tag is unreleased.
 
 ## Running services through Console vs. Tmuxinator
 
