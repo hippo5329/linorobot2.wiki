@@ -159,6 +159,27 @@ authoritative configuration file for the entire robot stack:
     profiles.
   - **Settings Tab**: Provides a full in-browser YAML studio for advanced tuning.
 
+### `robot_config.yaml` Schema Reference
+
+```yaml
+# ~/.config/linorobot2/robot_config.yaml
+linorobot2:
+  base: 2wd                     # Kinematics: 2wd, 4wd, mecanum
+  laser_sensor: ld19            # Laser: ydlidar, xv11, ld06, ld19, stl27l, a1..s3
+  depth_sensor: realsense       # Depth: realsense, astra, zed, oakd, none
+  micro_ros_transport: serial   # Agent transport: serial, udp
+  micro_ros_port: /dev/ttyACM0  # Device path (/dev/ttyACM0) or UDP IP (192.168.1.50)
+  micro_ros_baudrate: 1500000   # Baudrate: 115200, 921600, 1500000
+  madgwick: true                # IMU attitude filter enabled
+
+# Nav2 & EKF parameters are merged seamlessly into the same authoritative file
+nav2:
+  robot_radius: 0.22            # Circular collision footprint radius
+  inflation_radius: 0.55        # Costmap obstacle decay radius
+  max_vel_x: 0.50               # Maximum forward linear velocity (m/s)
+  max_vel_theta: 1.00           # Maximum rotational velocity (rad/s)
+```
+
 ## Dedicated Docker Compose Stack
 
 Console provides its own self-contained Docker Compose stack at

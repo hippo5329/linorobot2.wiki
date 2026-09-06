@@ -97,3 +97,25 @@ values, read by `description.launch.py`/`gazebo.launch.py`/
 you rebuild the image with a different `LASER_SENSOR` in `docker/.env` but
 don't also update it for the running containers (or vice versa), the
 container has drivers for one sensor and is configured to launch another.
+
+
+## The Solution: `robot_config.yaml` as the Single Source of Truth
+
+To resolve the fragmentation between launch arguments, environment variables, and Docker build args, the Linorobot2 ecosystem establishes `~/.config/linorobot2/robot_config.yaml` as the **Single File of Truth**:
+
+```yaml
+linorobot2:
+  base: 2wd                     # 2wd | 4wd | mecanum
+  laser_sensor: ld19            # ydlidar | xv11 | ld06 | ld19 | stl27l | a1 ... s3
+  depth_sensor: realsense       # realsense | astra | zed | oakd | none
+  micro_ros_transport: serial   # serial | udp
+  micro_ros_port: /dev/ttyACM0  # serial device or IP
+  micro_ros_baudrate: 1500000   # baud rate
+  madgwick: true                # IMU filter
+```
+
+### Key Architectural Advantages:
+1. **Zero Shell Footprint**: Completely eliminates `robot.env` and removes all `export LINOROBOT2_*` commands from `~/.bashrc`.
+2. **Unified Launch Dispatch**: `launch_bringup.py` and `launch_nav2.py` dynamically parse `robot_config.yaml` at runtime and pass exact parameters into child nodes without modifying user shell profiles.
+3. **Container Consistency**: Mounted into containers via `- ${HOME}/.config/linorobot2:/home/ros/.config/linorobot2:rw`, ensuring host and container environments execute with identical parameters.
+4. **Live In-Browser Studio**: Console's Settings and Bringup tabs provide an interactive YAML editor with real-time bidirectional syncing, formatting preservation, and 1-click import/export.

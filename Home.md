@@ -7,6 +7,14 @@ real hardware. For general ROS2/Nav2/linorobot2 concepts (base controller,
 odometry, transforms, mapping, navigation), the official docs are the better
 starting point -- this wiki tries not to duplicate them.
 
+## Single Source of Truth (`robot_config.yaml`)
+
+This fork eliminates `robot.env` and all `~/.bashrc` mutations in favor of **`~/.config/linorobot2/robot_config.yaml`** as the single authoritative configuration file:
+- **Zero `.bashrc` footprint**: robot parameters are never written to persistent shell profiles.
+- **Unified parameter authority**: hardware kinematics (`base`), sensors (`laser_sensor`, `depth_sensor`), micro-ROS transport (`port`, `baudrate`), Nav2 parameters, and EKF sensor fusion.
+- **Docker Compose mount**: mounted read/write directly into containers (`${HOME}/.config/linorobot2:/home/ros/.config/linorobot2:rw`).
+- **Interactive Web Studio**: in-browser YAML editor with real-time syntax checking, 1-click save/download, and modal directory/serial-port pickers.
+
 ## Start here
 
 - **[Quick Start & Walkthrough](Quick-Start-and-Walkthrough)** -- launch the
