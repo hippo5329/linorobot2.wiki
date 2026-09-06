@@ -120,11 +120,7 @@ works from any browser on the network, unlike the LiDAR driver's own bundled
 `view_*` launch files (which just open a local RViz window on the robot
 computer's own display).
 
-**Firmware (robot_config_engine)** -- launches `linorobot2_hardware`'s own
-configuration engine, either inside a `python:3.11-slim` Docker container
-(pre-installing PlatformIO, git, CMake, and build-essential so no toolchains are
-needed on the host) or natively via host Python. Supports remote execution over
-SSH (`user@robot-computer`) with interactive TTY passthrough.
+**Clean Hardware Decoupling** -- Microcontroller pinouts, electrical rule checks, and firmware compilation/flashing are managed in `linorobot2_hardware`'s standalone Robot Configuration Engine. Console cleanly integrates via the **Import Profile** button on the Install tab, directly reading `custom/<robot>_config.h` or `robot_config.yaml` to configure base drive kinematics, dimensions, micro-ROS agent transport/baud, and sensors without runtime cross-repo coupling.
 
 **Settings** -- workspace path (default `~/linorobot2_ws`, works with any
 directory) and micro-ROS agent transport/device/baud, plus:
