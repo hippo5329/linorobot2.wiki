@@ -13,10 +13,20 @@ See also: [Console](Console) (reference), [Nav2 Customization Guide](Nav2-Custom
 
 ## 1. Launch it
 
+**Clone this fork** (branch `console`) anywhere — no build, no `rosdep`, no
+`install.bash` / setup script to run first. The Console is plain Python 3
+stdlib; it does the ROS 2 install *for you* later from the Install tab.
+
 ```bash
+git clone -b console https://github.com/hippo5329/linorobot2.git
 cd linorobot2/tools/linorobot2_console/web
 python3 server.py 8090          # any port; 8090 is the default
 ```
+
+> Don't run `linorobot2`'s `install.bash` or source a workspace `setup.bash`
+> beforehand — the console clones + builds the workspace itself (**Install
+> tab → Run base install**) so the version, distro branch and sensor drivers
+> all match what you pick in the UI.
 
 Open **`http://<robot-computer>:8090/`** from the robot itself or any machine
 on the same LAN / Tailnet.
