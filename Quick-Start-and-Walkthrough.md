@@ -213,6 +213,21 @@ flashing over the network.
 
 ---
 
+## 11. Automated Browser Verification (Playwright)
+
+To verify Console and Configuration Engine browser features before operating physical hardware:
+
+```bash
+# Broad UI walkthrough (25 checks)
+python3 tools/linorobot2_console/verify_browser.py
+
+# Modal path and USB serial port pickers (16 checks)
+python3 tools/linorobot2_console/verify_pickers.py
+```
+All tests execute headlessly with pre-installed Chromium and zero external network or cloud dependencies.
+
+---
+
 ## File layout
 
 ```

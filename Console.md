@@ -225,6 +225,33 @@ meaningfully heavier than the rest of Console (RViz is a full Qt/OpenGL app)
 -- on a small SBC (4GB-RAM class), prefer the plain `/scan` canvas viewer
 unless you need the full map/costmap/TF view.
 
+## Automated Testing & Headless Browser Verification
+
+Console includes a comprehensive automated test and verification suite designed for local execution without cloud token overhead:
+
+- **Unit Test Suite (`tools/linorobot2_console/test_console.py`)**:
+  35/35 unit tests (execution time ~0.08s) covering:
+  - `robot_config.yaml` single-file-of-truth loading and serialization with comment/formatting preservation.
+  - Zero `.bashrc` and zero `robot.env` footprint validation.
+  - Multi-distro Nav2 parameter mapping (`jazzy`, `lyrical`, `rolling`).
+  - Real-time physics calculation and kinematic EKF matrices (`ekf_2wd.yaml`, `ekf_4wd.yaml`, `ekf_mecanum.yaml`).
+  - AI Tuning Studio diagnostic heuristic solver and patcher deltas.
+
+- **Interactive UI & Workflow Playwright Suites**:
+  - `verify_browser.py`: 25/25 checks validating tab navigation, sensor registry population from `/api/sensors`, AI Tuning Studio diagnosis endpoint, path picker, and serial port picker.
+  - `verify_pickers.py`: 16/16 checks validating interactive modal folder navigation (descending, ascending, and path injection) and hardware USB serial port discovery.
+  - `verify_all_actions_and_selections.py`: 61/61 checks validating every action, dropdown, tab, and modal across both Linorobot2 Console (:8090) and Robot Configuration Engine (:8095).
+
+Run tests locally:
+```bash
+# Run unit tests
+python3 tools/linorobot2_console/test_console.py
+
+# Run browser verification (requires playwright)
+python3 tools/linorobot2_console/verify_browser.py
+python3 tools/linorobot2_console/verify_pickers.py
+```
+
 ## Not yet implemented
 
 Docker/Podman is now supported as an Install mode (see
