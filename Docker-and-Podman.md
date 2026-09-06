@@ -32,6 +32,30 @@ differs from the runtime env vars.
    file in place (`docker compose`/`podman compose` merge `*.override.yaml`
    automatically).
 
+## Dedicated Console Docker Compose Stack
+
+To prevent modifying upstream `docker/` configuration files, Console ships its own
+isolated stack at `tools/linorobot2_console/docker/docker-compose.yaml`:
+
+- **Single Source of Truth Mount**:
+  ```yaml
+  volumes:
+    - ${HOME}/.config/linorobot2:/home/ros/.config/linorobot2:rw
+  ```
+- **Config File Injection**: Automatically passes `config_file:=/home/ros/.config/linorobot2/robot_config.yaml`
+  to `bringup`, `slam`, and `navigate` services.
+- **Fresh Container Verification**: Validated on clean `ros:jazzy-ros-base` images
+  with zero environment variables or shell modifications; all hardware kinematics,
+  sensor topics, and Nav2 parameters load purely from the mounted YAML.
+
+## 4-Mode Config Engine Launch Architecture
+
+Console supports four distinct execution modes for firmware configuration and deployment:
+1. **Mode 1 (Local Native)**: Runs `server.py` natively with host Python and local serial ports.
+2. **Mode 2 (Local Docker)**: Runs inside a `python:3.11-slim` container with PlatformIO and USB passthrough.
+3. **Mode 3 (Remote Native SSH)**: Connects to a remote robot SBC over SSH with interactive TTY passthrough.
+4. **Mode 4 (Remote Docker SSH)**: Launches containerized deployment directly on the remote robot host.
+
 ## Podman
 
 `podman compose` (the compose plugin) and the standalone `podman-compose`

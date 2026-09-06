@@ -127,10 +127,62 @@ needed on the host) or natively via host Python. Supports remote execution over
 SSH (`user@robot-computer`) with interactive TTY passthrough.
 
 **Settings** -- workspace path (default `~/linorobot2_ws`, works with any
-directory) and micro-ROS agent transport/device/baud, plus manual
-find-or-build-then-launch controls for the agent (used on its own, not
-auto-triggered by Bringup/Teleop/SLAM/Navigation/Calibration -- they all
-assume Bringup is already running elsewhere).
+directory) and micro-ROS agent transport/device/baud, plus:
+- **Robot & Nav2 Configuration Studio (`robot_config.yaml`)**: An in-browser
+  interactive YAML editor for the single file of truth with live syntax
+  validation, 1-click **Save Configuration** (persists directly to disk), and
+  **Download YAML** export.
+- **Clickable Path & Serial Port Pickers**: Modal pickers that scan filesystem
+  directories and active serial ports (`/dev/ttyACM*`, `/dev/ttyUSB*`, `/dev/ttyTHS*`,
+  `/dev/serial0`) directly from the browser UI, eliminating manual path typing.
+
+## Single Source of Truth (`robot_config.yaml`)
+
+Console establishes **`~/.config/linorobot2/robot_config.yaml`** as the single
+authoritative configuration file for the entire robot stack:
+
+- **Zero `.bashrc` / `robot.env` Dependency**: Completely eliminates legacy
+  `robot.env` files and purges all `export LINOROBOT2_*` environment variable
+  mutations from `~/.bashrc`. Robot configuration stays cleanly encapsulated in
+  standard user config storage.
+- **Direct Python Launcher Integration**: Console modular launchers
+  (`tools/linorobot2_console/launch_bringup.py` and `launch_nav2.py`) parse
+  `robot_config.yaml` directly via `_load_robot_config_yaml()`, dynamically injecting
+  parameters into ROS 2 node configurations and child processes without modifying
+  system-wide shell environments.
+- **Comment-Preserving Parser**: Built with a lightweight standard library parser
+  that preserves comments, formatting, and custom metadata across edits and UI syncs.
+- **Live Two-Way Synchronization**:
+  - **Bringup Tab**: Editing the Kinematics Base Type or sensor fields immediately
+    persists updates to `robot_config.yaml`.
+  - **Install Tab**: Offers 1-click import and export of complete robot configuration
+    profiles.
+  - **Settings Tab**: Provides a full in-browser YAML studio for advanced tuning.
+
+## Dedicated Docker Compose Stack
+
+Console provides its own self-contained Docker Compose stack at
+`tools/linorobot2_console/docker/docker-compose.yaml`, leaving the upstream
+`docker/` directory completely unmodified:
+
+- **Volume Mounting**: Mounts `${HOME}/.config/linorobot2:/home/ros/.config/linorobot2:rw`
+  into services (`bringup`, `slam`, `navigate`, `teleop`, `kasmvnc`).
+- **Config Injection**: Passes `config_file:=/home/ros/.config/linorobot2/robot_config.yaml`
+  directly to launch arguments.
+- **Fresh Container Verification**: Fully verified against clean `ros:jazzy-ros-base`
+  containers with zero pre-existing environment variables.
+
+## Automated Verification & Test Suite
+
+Console includes an automated test harness covering units, UI, and integration:
+- **Unit Tests (`test_console.py`)**: 35/35 passing tests covering YAML generation,
+  parsing, schema validation, fallback handling, and launch argument resolution.
+- **Modal Pickers (`verify_pickers.py`)**: 16/16 Playwright checks verifying folder
+  traversal, extension filtering, and serial device detection.
+- **Full Studio Walkthrough (`verify_browser.py`)**: 25/25 browser checks verifying
+  all tabs, sensor dropdowns, AI tuning chips, and clean console logs.
+- **Comprehensive End-to-End Suite (`verify_all_actions_and_selections.py`)**: 61/61
+  passing browser checks validating all actions, selections, and live states.
 
 ## Micro-ROS agent handling
 

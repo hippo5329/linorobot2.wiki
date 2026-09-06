@@ -39,11 +39,16 @@ on the same LAN / Tailnet.
 
 ## 2. Install (Install tab)
 
-**Import a firmware config (optional).** Point at a
+**Single Source of Truth (`robot_config.yaml`).** All robot parameters, sensors,
+and Nav2 tuning parameters are stored in `~/.config/linorobot2/robot_config.yaml`.
+Console automatically generates this profile on first launch with safe defaults,
+with zero `.bashrc` or `robot.env` dependencies.
+
+**Import a firmware config or profile (optional).** Point at a
 `config/custom/<name>_config.h` written by `linorobot2_hardware`'s
-robot_config_engine and press **Import** — base drive type, agent
-transport/baud and IMU/mag presence are read out and pre-fill the forms
-(one-time file read, no live link between the two tools).
+robot_config_engine or an existing `robot_config.yaml` profile and press **Import**
+— base drive type, agent transport/baud and IMU/mag presence are read out and
+pre-fill the forms (one-time file read, no live link between the two tools).
 
 **Pick an install mode:**
 

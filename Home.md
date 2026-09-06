@@ -14,8 +14,7 @@ starting point -- this wiki tries not to duplicate them.
   SLAM + map save, sensors + serial-by-path, navigation with the AI Tuning
   Studio and depth-camera costmap gating, and export / merge of the tuned
   params. Read this first if you're setting up a robot.
-- **[Console](Console)** -- reference for what each tab does and the design
-  decisions behind it.
+- **[Console](Console)** -- reference for what each tab does, single source of truth (`robot_config.yaml`), zero `.bashrc` footprint, and the design decisions behind it.
 - **[Docker and Podman](Docker-and-Podman)** -- using linorobot2's own
   `docker/docker-compose.yaml`, either directly or through Console's
   Docker/Podman install mode.
