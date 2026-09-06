@@ -36,20 +36,27 @@ to install first; it's plain Python 3 + a browser.
   one-time file read, not a live API call) to pre-fill base type, agent
   transport/baud, and whether an IMU/magnetometer is configured.
 
-**Bringup** -- runs `linorobot2_bringup bringup.launch.py` with the laser/
-depth sensor model and agent transport/device/baud from Settings. See
-[Launch File Internals](Launch-File-Internals) for why Console does *not*
-also launch a separate micro-ROS agent here.
+**Bringup & Auto-Bringup** -- Tracked in its own dedicated `bringup` runner slot
+(independent of the `main` and `agent` slots). Console features **Automatic Bringup**:
+actions that require the robot hardware/base stack (Teleop, SLAM, Navigation,
+Magnetometer Calibration) automatically verify if Bringup is running. If not, Console
+automatically starts Bringup in the background (using modular `launch_bringup.py`), waits
+for node and agent initialization, and then launches the requested action in the `main` slot.
+
+**Multi-Distro Support** -- Dynamic ROS 2 distribution support for **Jazzy**, **Lyrical**,
+**Rolling**, and **Humble**. A live header selector adapts environment variables (`$ROS_DISTRO`),
+package names, and Git branch fallbacks (`$ROS_DISTRO` -> `main` -> `jazzy`).
 
 **Teleop** -- gamepad teleop. The joystick axis/scale fields are written to
 a temp params file and passed to `teleop_twist_joy` directly (bypassing
 `joy_teleop.launch.py`'s hardcoded config path, which has no launch argument
 to override it).
 
-**SLAM & Nav** -- SLAM, map saving, and navigation. Navigation can bypass
-`linorobot2_navigation`'s bundled (and easily stale) `config/navigation.yaml`
-and launch `nav2_bringup` directly against a params file of your choosing,
-including a one-click "fetch nav2_bringup's current defaults" button.
+**SLAM & Nav** -- SLAM, map saving, and navigation. Includes an **in-browser Nav2
+YAML Parameter Editor** with dedicated per-distro configurations (`nav2_jazzy.yaml`,
+`nav2_lyrical.yaml`, `nav2_rolling.yaml`, and `nav2_humble.yaml`). Launches through our
+modular `launch_nav2.py` Python launcher, allowing full runtime parameter customization
+(footprint, planner tolerances, and costmap inflation radiuses) without hardcoded launch locks.
 
 **Calibration** -- wraps `robot_calibration`'s `magnetometer_calibration`
 node. Resulting bias values are shown for manual copy into config-engine's
