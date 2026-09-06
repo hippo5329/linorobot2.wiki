@@ -32,7 +32,7 @@ Open **`http://<robot-computer>:8090/`** from the robot itself or any machine
 on the same LAN / Tailnet.
 
 **Header** (on every tab): ROS distro selector (`jazzy` · `lyrical` ·
-`rolling` · `humble`), workspace-built indicator, and live **Bringup** /
+`rolling`), workspace-built indicator, and live **Bringup** /
 **Agent** pills (`down` → `starting…` → `running`).
 
 ---

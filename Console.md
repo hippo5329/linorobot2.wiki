@@ -44,7 +44,7 @@ automatically starts Bringup in the background (using modular `launch_bringup.py
 for node and agent initialization, and then launches the requested action in the `main` slot.
 
 **Multi-Distro Support** -- Dynamic ROS 2 distribution support for **Jazzy**, **Lyrical**,
-**Rolling**, and **Humble**. A live header selector adapts environment variables (`$ROS_DISTRO`),
+and **Rolling**. A live header selector adapts environment variables (`$ROS_DISTRO`),
 package names, and Git branch fallbacks (`$ROS_DISTRO` -> `main` -> `jazzy`).
 
 **Teleop** -- gamepad teleop. The joystick axis/scale fields are written to
@@ -54,7 +54,7 @@ to override it).
 
 **SLAM & Nav** -- SLAM, map saving, and navigation. Includes an **in-browser Nav2
 YAML Parameter Editor** with dedicated per-distro configurations (`nav2_jazzy.yaml`,
-`nav2_lyrical.yaml`, `nav2_rolling.yaml`, and `nav2_humble.yaml`). Launches through our
+`nav2_lyrical.yaml`, `nav2_rolling.yaml`). Launches through our
 modular `launch_nav2.py` Python launcher, allowing full runtime parameter customization
 (footprint, planner tolerances, and costmap inflation radiuses) without hardcoded launch locks.
 
