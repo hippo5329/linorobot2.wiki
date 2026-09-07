@@ -57,8 +57,10 @@ pre-fill the forms (one-time file read, no live link between the two tools).
 | **Native** | `rosdep` + `colcon build` into `~/linorobot2_ws` on this machine. |
 | **Docker / Podman** | Writes `docker/.env` + a `docker-compose.override.yaml` and builds linorobot2's own image — nothing installed on the host. See [Docker and Podman](Docker-and-Podman). |
 
-Press **Run base install**. It clones `linorobot2` using the active distro
-branch with a fallback chain (`$ROS_DISTRO` → `main` → `jazzy`).
+Press **Run base install**. Since you already cloned `linorobot2` in step 1,
+the install skips the clone — it only runs `rosdep install` and `colcon build`
+(or the Docker equivalent). Cloning is skipped automatically when the source
+directory already exists.
 
 **Sensor drivers.** The **Laser sensor** and **Depth sensor** dropdowns and
 their install/udev commands all come from one server-side registry
