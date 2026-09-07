@@ -21,7 +21,7 @@ install *for you* later from the Install tab.
 ```bash
 mkdir -p ~/linorobot2_ws/src
 git clone -b console https://github.com/hippo5329/linorobot2.git ~/linorobot2_ws/src/linorobot2
-cd ~/linorobot2_ws/src/linorobot2/tools/linorobot2_console/web
+cd ~/linorobot2_ws/src/linorobot2/tools/console/web
 python3 server.py 8090          # any port; 8090 is the default
 ```
 
@@ -42,7 +42,7 @@ on the same LAN / Tailnet.
 ## 2. Install (Install tab)
 
 **Single Source of Truth (`robot_config.yaml`).** All robot parameters, sensors,
-and Nav2 tuning parameters are stored in the repo at `config/<robot>_config.yaml`,
+and Nav2 tuning parameters are stored in the repo at `tools/console/config/<robot>_config.yaml`,
 git-committed automatically before every action.
 Console automatically generates this profile on first launch with safe defaults,
 with zero `.bashrc` or `robot.env` dependencies.
@@ -222,10 +222,10 @@ To verify Console and Configuration Engine browser features before operating phy
 
 ```bash
 # Broad UI walkthrough (25 checks)
-python3 tools/linorobot2_console/verify_browser.py
+python3 tools/console/verify_browser.py
 
 # Modal path and USB serial port pickers (16 checks)
-python3 tools/linorobot2_console/verify_pickers.py
+python3 tools/console/verify_pickers.py
 ```
 All tests execute headlessly with pre-installed Chromium and zero external network or cloud dependencies.
 
@@ -234,11 +234,13 @@ All tests execute headlessly with pre-installed Chromium and zero external netwo
 ## File layout
 
 ```
-tools/linorobot2_console/
+tools/console/
 ├── launch_bringup.py / launch_nav2.py   modular ROS 2 launchers
+├── launch/                                bringup.launch.py, navigation.launch.py, slam.launch.py
 ├── patcher.py / yaml_merge.py            stdlib config patch + merge
-├── test_console.py                       unit suite
-├── config/  nav2_<distro>[_mecanum].yaml, ekf[_2wd|_4wd|_mecanum].yaml, slam.yaml
-└── web/     server.py, index.html, app.js, style.css
-             console_config.json, console_nav2_<distro>.yaml (active, editable)
+├── gamepad_publisher.py                  virtual gamepad cmd_vel publisher (20 Hz, 0.5s deadman)
+├── rviz/teleop.rviz                      teleop RViz preset in odom frame
+├── test_console.py                       unit test suite (70/70 PASS)
+├── config/                               nav2_<distro>[_mecanum].yaml, ekf_*.yaml, slam.yaml, <robot>_config.yaml
+└── web/                                  server.py, index.html, app.js, style.css
 ```

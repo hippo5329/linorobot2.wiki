@@ -1,6 +1,6 @@
 # Console
 
-Console is a browser UI at `tools/linorobot2_console/web/` for the
+Console is a browser UI at `tools/console/web/` for the
 ROS2/robot-computer side of linorobot2 -- install, bringup, teleop, SLAM,
 navigation, magnetometer calibration, a LiDAR viewer, and RViz-via-browser.
 It's the same idea as `linorobot2_hardware`'s `robot_config_engine`
@@ -15,7 +15,7 @@ at runtime -- neither calls the other's API.
 ## Running it
 
 ```bash
-python3 tools/linorobot2_console/web/server.py [port]   # default 8090
+python3 tools/console/web/server.py [port]   # default 8090
 ```
 
 Open `http://<robot-computer>:<port>/` in a browser -- from the robot
@@ -53,10 +53,14 @@ for node and agent initialization, and then launches the requested action in the
 and **Rolling**. A live header selector adapts environment variables (`$ROS_DISTRO`),
 package names, and Git branch fallbacks (`$ROS_DISTRO` -> `main` -> `jazzy`).
 
-**Teleop** -- gamepad teleop. The joystick axis/scale fields are written to
-a temp params file and passed to `teleop_twist_joy` directly (bypassing
-`joy_teleop.launch.py`'s hardcoded config path, which has no launch argument
-to override it).
+**Teleop** -- physical gamepad and on-screen virtual joystick:
+- *Physical Joystick*: The axis/scale fields are written to a temporary params file
+  and passed to `teleop_twist_joy` directly (bypassing `joy_teleop.launch.py`'s hardcoded path).
+- *On-Screen Virtual Gamepad*: Touch, mouse drag, or keyboard controls (WASD / Arrow keys)
+  with instant visual displacement feedback. Spawns a dedicated persistent `rclpy` node
+  (`tools/console/gamepad_publisher.py`) publishing `/cmd_vel` at 20 Hz via
+  `/api/gamepad/{start,cmd,kill}`. Includes an automatic **0.5 s deadman safety timer**
+  that zeroes robot velocity if the web page disconnects or goes quiet.
 
 ![Console Teleop Tab](images/console_tab_teleop.png)
 
@@ -204,7 +208,7 @@ that went wrong?".
   mutations from `~/.bashrc`. Robot configuration stays cleanly encapsulated in
   standard user config storage.
 - **Direct Python Launcher Integration**: Console modular launchers
-  (`tools/linorobot2_console/launch_bringup.py` and `launch_nav2.py`) parse
+  (`tools/console/launch_bringup.py` and `launch_nav2.py`) parse
   `robot_config.yaml` directly via `_load_robot_config_yaml()`, dynamically injecting
   parameters into ROS 2 node configurations and child processes without modifying
   system-wide shell environments.
@@ -220,7 +224,7 @@ that went wrong?".
 ### `<robot>_config.yaml` Schema Reference
 
 ```yaml
-# <linorobot2>/config/scout_config.yaml
+# <linorobot2>/tools/console/config/linorobot2_config.yaml
 
 console:                        # Console workflow settings (was console_config.json)
   ros_distro: jazzy             # jazzy, lyrical, rolling
@@ -252,14 +256,14 @@ nav2:
 ## Dedicated Docker Compose Stack
 
 Console provides its own self-contained Docker Compose stack at
-`tools/linorobot2_console/docker/docker-compose.yaml`, leaving the upstream
+`tools/console/docker/docker-compose.yaml`, leaving the upstream
 `docker/` directory completely unmodified:
 
-- **Volume Mounting**: Mounts the host repo's `config/` directory into the
+- **Volume Mounting**: Mounts the host repo's `tools/console/config/` directory into the
   container's checkout, so the containers read the very file Console writes and
   git-commits rather than the copy baked into the image.
 - **Config Injection**: Passes
-  `config_file:=.../src/linorobot2/config/${ROBOT_NAME:-linorobot2}_config.yaml`
+  `config_file:=.../src/linorobot2/tools/console/config/${ROBOT_NAME:-linorobot2}_config.yaml`
   directly to launch arguments; `ROBOT_NAME` comes from the generated `.env`.
 - **Fresh Container Verification**: Fully verified against clean `ros:jazzy-ros-base`
   containers with zero pre-existing environment variables.
@@ -267,7 +271,7 @@ Console provides its own self-contained Docker Compose stack at
 ## Automated Verification & Test Suite
 
 Console includes an automated test harness covering units, UI, and integration:
-- **Unit Tests (`test_console.py`)**: 56/56 passing tests covering YAML generation,
+- **Unit Tests (`test_console.py`)**: 70/70 passing tests covering YAML generation,
   parsing, schema validation, fallback handling, and launch argument resolution.
 - **Modal Pickers (`verify_pickers.py`)**: 16/16 Playwright checks verifying folder
   traversal, extension filtering, and serial device detection.
@@ -349,8 +353,8 @@ thinks it went. A missing config file falls back to a bare `rviz2` rather than f
 
 Console includes a comprehensive automated test and verification suite designed for local execution without cloud token overhead:
 
-- **Unit Test Suite (`tools/linorobot2_console/test_console.py`)**:
-  56/56 unit tests covering:
+- **Unit Test Suite (`tools/console/test_console.py`)**:
+  70/70 unit tests covering:
   - `config/<robot>_config.yaml` single-file-of-truth loading and serialization with comment/formatting preservation.
   - Repo-based multi-robot config: active-robot selection, per-robot paths, `console:` section round-trip, migration from the legacy `console_config.json`.
   - Bringup health check: `ros2 topic hz` parsing, expected topic/TF sets, and the no-graph short-circuit.
@@ -368,12 +372,12 @@ Console includes a comprehensive automated test and verification suite designed 
 Run tests locally:
 ```bash
 # Run unit tests
-python3 tools/linorobot2_console/test_console.py
+python3 tools/console/test_console.py
 
 # Run browser verification (requires playwright)
-python3 tools/linorobot2_console/verify_browser.py
-python3 tools/linorobot2_console/verify_pickers.py
-python3 tools/linorobot2_console/verify_robot_header.py   # needs a server on :8098
+python3 tools/console/verify_browser.py
+python3 tools/console/verify_pickers.py
+python3 tools/console/verify_robot_header.py   # needs a server on :8098
 ```
 
 > [!NOTE]

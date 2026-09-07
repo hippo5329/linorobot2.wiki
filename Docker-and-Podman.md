@@ -56,7 +56,7 @@ Both web applications feature interactive pre-flight conflict detection and a 1-
 ## Dedicated Console Docker Compose Stack
 
 To prevent modifying upstream `docker/` configuration files, Console ships its own
-isolated stack at `tools/linorobot2_console/docker/docker-compose.yaml`:
+isolated stack at `tools/console/docker/docker-compose.yaml`:
 
 - **Single Source of Truth Mount**:
   ```yaml

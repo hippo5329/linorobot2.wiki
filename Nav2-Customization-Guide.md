@@ -125,7 +125,7 @@ standard: the LiDAR feeds a `LaserScan` source, the depth camera feeds a
 `PointCloud2` source (`/camera/depth/color/points`), and both mark/clear the
 same costmap.
 
-The **console's** config templates (`tools/linorobot2_console/config/nav2_*.yaml`, and the active `console_nav2_*.yaml`) define both; the upstream `linorobot2_navigation` package configs are left as shipped. Every costmap layer in the console templates carries:
+The **console's** config templates (`tools/console/config/nav2_*.yaml`, and the active `console_nav2_*.yaml`) define both; the upstream `linorobot2_navigation` package configs are left as shipped. Every costmap layer in the console templates carries:
 
 ```yaml
 observation_sources: scan pointcloud
@@ -138,7 +138,7 @@ The `collision_monitor` (a fast safety loop) is deliberately kept LiDAR-only.
 **Gating.** An `observation_sources` entry whose topic never publishes just logs
 a periodic "observation buffer has not been updated" warning — harmless but
 noisy on a robot with no depth camera. The **console's own launcher**
-(`tools/linorobot2_console/launch_nav2.py`, self-contained — it includes
+(`tools/console/launch_nav2.py`, self-contained — it includes
 `nav2_bringup/bringup_launch.py` directly) handles this via a `depth_costmap`
 argument —
 
@@ -181,7 +181,7 @@ The official Nav2 documentation recommends RPP for robust path tracking with vel
 ## 5. Console Launch Pipeline
 
 The console drives navigation and SLAM through its **own** launcher,
-`tools/linorobot2_console/launch_nav2.py` — a single `OpaqueFunction` that
+`tools/console/launch_nav2.py` — a single `OpaqueFunction` that
 resolves the per-distro console params (`console_nav2_<distro>.yaml` →
 `config/nav2_<distro>[_mecanum].yaml`), applies the depth→costmap gate, and
 then includes **`nav2_bringup/bringup_launch.py`** directly plus an RViz node.
@@ -190,10 +190,10 @@ never modifies upstream code.
 
 ```bash
 # one `slam:=` arg switches SLAM mapping vs AMCL navigation
-ros2 launch tools/linorobot2_console/launch_nav2.py \
+ros2 launch tools/console/launch_nav2.py \
   distro:=jazzy base:=mecanum map:=/path/to/my_map.yaml            # AMCL nav
 
-ros2 launch tools/linorobot2_console/launch_nav2.py \
+ros2 launch tools/console/launch_nav2.py \
   distro:=jazzy base:=mecanum slam:=true                           # SLAM mapping
 ```
 
@@ -216,18 +216,18 @@ single `params_file` to both slam_toolbox and the nav2 stack.
 
 ## 6. Automated Patcher Tool (`patcher.py`)
 
-Linorobot2 includes a zero-dependency CLI patcher in `tools/linorobot2_console/patcher.py`:
+Linorobot2 includes a zero-dependency CLI patcher in `tools/console/patcher.py`:
 
 ```bash
 # Apply a pre-configured expert preset:
-python3 tools/linorobot2_console/patcher.py preset \
+python3 tools/console/patcher.py preset \
   --preset mecanum_omni \
   --nav2-file linorobot2_navigation/config/navigation_jazzy.yaml \
   --ekf-file linorobot2_base/config/ekf.yaml \
   --slam-file linorobot2_navigation/config/slam.yaml
 
 # Patch specific velocity, acceleration, and inflation parameters:
-python3 tools/linorobot2_console/patcher.py nav2 \
+python3 tools/console/patcher.py nav2 \
   -i linorobot2_navigation/config/navigation_jazzy.yaml \
   -b mecanum --max-vel-x 0.6 --inflation-radius 0.52 --cost-scaling-factor 5.5
 ```
