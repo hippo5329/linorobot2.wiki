@@ -42,7 +42,8 @@ on the same LAN / Tailnet.
 ## 2. Install (Install tab)
 
 **Single Source of Truth (`robot_config.yaml`).** All robot parameters, sensors,
-and Nav2 tuning parameters are stored in `~/.config/linorobot2/robot_config.yaml`.
+and Nav2 tuning parameters are stored in the repo at `config/<robot>_config.yaml`,
+git-committed automatically before every action.
 Console automatically generates this profile on first launch with safe defaults,
 with zero `.bashrc` or `robot.env` dependencies.
 

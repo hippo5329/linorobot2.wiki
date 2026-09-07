@@ -146,10 +146,26 @@ directory) and micro-ROS agent transport/device/baud, plus:
   directories and active serial ports (`/dev/ttyACM*`, `/dev/ttyUSB*`, `/dev/ttyTHS*`,
   `/dev/serial0`) directly from the browser UI, eliminating manual path typing.
 
-## Single Source of Truth (`robot_config.yaml`)
+## Single Source of Truth (`config/<robot>_config.yaml`)
 
-Console establishes **`~/.config/linorobot2/robot_config.yaml`** as the single
-authoritative configuration file for the entire robot stack:
+Console establishes **`<linorobot2>/config/<robot_name>_config.yaml`** -- inside
+the repository -- as the single authoritative configuration file for the entire
+robot stack. Configuration is versioned alongside the code that runs it, so
+`git log config/` answers "what settings was the robot actually running when
+that went wrong?".
+
+- **Multi-robot**: `config/` holds one `<name>_config.yaml` per robot
+  (`scout_config.yaml`, `gendrv_config.yaml`, ...). The active one is chosen
+  from the **Robot** field in the header and remembered in `config/.active_robot`
+  (git-ignored, per machine). The `*_config.yaml` files themselves are tracked.
+- **Auto-commit before every action**: immediately before each bringup, install,
+  SLAM, navigation or flash run, Console writes the config and commits it on the
+  active branch as `config(<robot>): auto-commit before <action>`. There is no
+  Save button. An unchanged config commits nothing, and a commit failure never
+  blocks the action.
+- **Migration**: an existing `web/console_config.json` is migrated automatically
+  on first start. `~/.config/linorobot2/robot_config.yaml` and the old JSON both
+  remain readable as fallbacks, so an un-migrated install keeps working.
 
 - **Zero `.bashrc` / `robot.env` Dependency**: Completely eliminates legacy
   `robot.env` files and purges all `export LINOROBOT2_*` environment variable
@@ -169,10 +185,21 @@ authoritative configuration file for the entire robot stack:
     profiles.
   - **Settings Tab**: Provides a full in-browser YAML studio for advanced tuning.
 
-### `robot_config.yaml` Schema Reference
+### `<robot>_config.yaml` Schema Reference
 
 ```yaml
-# ~/.config/linorobot2/robot_config.yaml
+# <linorobot2>/config/scout_config.yaml
+
+console:                        # Console workflow settings (was console_config.json)
+  ros_distro: jazzy             # jazzy, lyrical, rolling
+  install_mode: docker          # native, docker, podman
+  agent_engine: podman_systemd  # docker, podman_systemd, podman, native
+  agent_transport: serial       # serial, udp4
+  agent_device: /dev/ttyACM0
+  agent_baud: "921600"
+  ros_domain_id: 0
+  auto_bringup: true
+
 linorobot2:
   base: 2wd                     # Kinematics: 2wd, 4wd, mecanum
   laser_sensor: ld19            # Laser: ydlidar, xv11, ld06, ld19, stl27l, a1..s3
@@ -196,17 +223,19 @@ Console provides its own self-contained Docker Compose stack at
 `tools/linorobot2_console/docker/docker-compose.yaml`, leaving the upstream
 `docker/` directory completely unmodified:
 
-- **Volume Mounting**: Mounts `${HOME}/.config/linorobot2:/home/ros/.config/linorobot2:rw`
-  into services (`bringup`, `slam`, `navigate`, `teleop`, `kasmvnc`).
-- **Config Injection**: Passes `config_file:=/home/ros/.config/linorobot2/robot_config.yaml`
-  directly to launch arguments.
+- **Volume Mounting**: Mounts the host repo's `config/` directory into the
+  container's checkout, so the containers read the very file Console writes and
+  git-commits rather than the copy baked into the image.
+- **Config Injection**: Passes
+  `config_file:=.../src/linorobot2/config/${ROBOT_NAME:-linorobot2}_config.yaml`
+  directly to launch arguments; `ROBOT_NAME` comes from the generated `.env`.
 - **Fresh Container Verification**: Fully verified against clean `ros:jazzy-ros-base`
   containers with zero pre-existing environment variables.
 
 ## Automated Verification & Test Suite
 
 Console includes an automated test harness covering units, UI, and integration:
-- **Unit Tests (`test_console.py`)**: 35/35 passing tests covering YAML generation,
+- **Unit Tests (`test_console.py`)**: 56/56 passing tests covering YAML generation,
   parsing, schema validation, fallback handling, and launch argument resolution.
 - **Modal Pickers (`verify_pickers.py`)**: 16/16 Playwright checks verifying folder
   traversal, extension filtering, and serial device detection.
@@ -247,7 +276,7 @@ ever has to happen once regardless of which tool triggers it first.
 Before launching an agent, Console and the Configuration Engine run proactive checks (`/api/agent/port_check`) to detect if an existing background agent, container, or serial monitor is holding the port. Conflicting processes can be released with 1-click (`/api/agent/port_release`), terminating lingering instances with `SIGTERM`/`SIGKILL` and pausing 500ms for serial driver release.
 
 ### 4. Rootless Docker & Podman Daemon Support
-Both tools support rootless container daemons (`dockerd-rootless` and rootless `podman`), ensuring all mounted configuration files in `~/.config/linorobot2/` and generated code retain normal user permissions (`UID 1000`) rather than root ownership.
+Both tools support rootless container daemons (`dockerd-rootless` and rootless `podman`), ensuring the mounted `config/` directory and generated code retain normal user permissions (`UID 1000`) rather than root ownership.
 
 ## Visualization: KasmVNC & noVNC
 
@@ -267,8 +296,10 @@ unless you need the full map/costmap/TF view.
 Console includes a comprehensive automated test and verification suite designed for local execution without cloud token overhead:
 
 - **Unit Test Suite (`tools/linorobot2_console/test_console.py`)**:
-  35/35 unit tests (execution time ~0.08s) covering:
-  - `robot_config.yaml` single-file-of-truth loading and serialization with comment/formatting preservation.
+  56/56 unit tests covering:
+  - `config/<robot>_config.yaml` single-file-of-truth loading and serialization with comment/formatting preservation.
+  - Repo-based multi-robot config: active-robot selection, per-robot paths, `console:` section round-trip, migration from the legacy `console_config.json`.
+  - Bringup health check: `ros2 topic hz` parsing, expected topic/TF sets, and the no-graph short-circuit.
   - Zero `.bashrc` and zero `robot.env` footprint validation.
   - Multi-distro Nav2 parameter mapping (`jazzy`, `lyrical`, `rolling`).
   - Real-time physics calculation and kinematic EKF matrices (`ekf_2wd.yaml`, `ekf_4wd.yaml`, `ekf_mecanum.yaml`).
@@ -277,6 +308,7 @@ Console includes a comprehensive automated test and verification suite designed 
 - **Interactive UI & Workflow Playwright Suites**:
   - `verify_browser.py`: 25/25 checks validating tab navigation, sensor registry population from `/api/sensors`, AI Tuning Studio diagnosis endpoint, path picker, and serial port picker.
   - `verify_pickers.py`: 16/16 checks validating interactive modal folder navigation (descending, ascending, and path injection) and hardware USB serial port discovery.
+  - `verify_robot_header.py`: 26/26 checks validating the Robot + Branch header -- dropdowns opening from the caret and the input, type-to-filter, Escape, the current-branch marker, robot switching round-trip, and invalid-name rejection.
   - `verify_all_actions_and_selections.py`: 61/61 checks validating every action, dropdown, tab, and modal across both Linorobot2 Console (:8090) and Robot Configuration Engine (:8095).
 
 Run tests locally:
@@ -287,7 +319,13 @@ python3 tools/linorobot2_console/test_console.py
 # Run browser verification (requires playwright)
 python3 tools/linorobot2_console/verify_browser.py
 python3 tools/linorobot2_console/verify_pickers.py
+python3 tools/linorobot2_console/verify_robot_header.py   # needs a server on :8098
 ```
+
+> [!NOTE]
+> `verify_robot_header.py`'s `= name` check performs a real `git checkout -b
+> <robot>`. Run it against a scratch checkout, or delete the created branch and
+> reset the auto-commit afterwards.
 
 ## Not yet implemented
 
@@ -297,6 +335,66 @@ Tmuxinator profiles the way `docs/docker.md` describes for multi-pane
 dev/hardware/sim sessions -- its per-service Start/Stop buttons cover the
 same ground one service at a time instead.
 
+
+## Robot Name & Branch Header
+
+The third header row selects **which robot** you are configuring and **which git
+branch** its config commits land on:
+
+- 🤖 **Robot**: the active robot. Typing a new name creates
+  `config/<name>_config.yaml`; the ▾ caret lists every saved robot config. Click
+  the field (or press ArrowUp/ArrowDown) to open the list, type to filter it,
+  Escape to dismiss.
+- ⎇ **Branch**: the git branch of the `linorobot2` checkout. The ▾ caret lists
+  local branches, most-recently-committed first with the current one pinned to
+  the top and marked with a green dot. Picking one (or pressing Enter in the
+  field) checks it out, creating it if it does not exist.
+- **`= name`**: sets the branch to the robot name and checks it out -- one click
+  to give a robot its own branch.
+
+Because the config is committed before every action, `git log config/` is a
+complete record of which settings each run used:
+
+```
+$ git log --oneline config/scout_config.yaml
+a1b2c3d config(scout): auto-commit before navigation
+9f8e7d6 config(scout): auto-commit before slam
+5c4b3a2 config(scout): auto-commit before bringup
+```
+
+## Bringup Health Check (is the robot really publishing?)
+
+A running bringup **process** proves nothing -- the microcontroller may be
+unplugged, the micro-ROS agent may have no XRCE session, the LiDAR may be on the
+wrong port. Each of those leaves the process list looking perfectly healthy while
+SLAM and Nav2 quietly do nothing.
+
+The Bringup tab's **Check bringup health** button (`GET /api/bringup/health`)
+probes the ROS graph itself:
+
+| Probe | Proves |
+| :--- | :--- |
+| `/odom/unfiltered` rate (&ge; 5 Hz) | The microcontroller is talking and the micro-ROS agent has a session |
+| `/odom` rate (&ge; 5 Hz) | The EKF is running and fusing |
+| `/imu/data` rate (&ge; 5 Hz) | IMU / Madgwick attitude filter is live |
+| `/scan` rate (&ge; 1 Hz) | The LiDAR driver is up and on the right port |
+| TF `odom` &rarr; `base_footprint` | The EKF is broadcasting the transform Nav2 needs |
+| TF `base_footprint` &rarr; `laser` | The robot description places the LiDAR |
+
+`ready` requires **odometry and the TF chain**. The LiDAR is reported but not
+required -- a robot may legitimately run without one.
+
+Two failure modes are reported distinctly, because they look identical from the
+process list but have completely different fixes:
+
+- **Not advertised** -- nothing is publishing the topic at all.
+- **Advertised but silent** -- discovery succeeds, no samples ever arrive. Either
+  the publisher died after advertising, or it runs in a container whose DDS
+  shared-memory transport cannot reach the checking process.
+
+If no ROS graph is reachable at all, the check short-circuits and says so,
+naming the two usual causes (ROS not sourced, or a mismatched `ROS_DOMAIN_ID`)
+instead of reporting six separate failures.
 
 ## Header Workflow Control Stack & State Resumption
 
@@ -325,8 +423,8 @@ When you relaunch the Web UI, reload the browser tab, or restart the robot compu
 
 | Persistence Tier | Storage File / Mechanism | Preserved Attributes |
 | :--- | :--- | :--- |
-| **Tier 1: Server Config** | `tools/linorobot2_console/web/console_config.json` | Selected ROS 2 Distro, Install Mode, micro-ROS Agent Engine, workspace directory, serial port/baud, sensor models, robot name, and auto-bringup preferences. |
-| **Tier 2: Single Source of Truth** | `~/.config/linorobot2/robot_config.yaml` | Canonical robot kinematics parameters (2WD/4WD/Mecanum), wheel diameter, track width, wheelbase, sensor configurations (LiDAR, Depth Camera, IMU), Nav2 tuning stacks, and EKF matrices. |
+| **Tier 1: Repo Config (single source of truth)** | `config/<robot>_config.yaml` -- the `console:` section | Selected ROS 2 Distro, Install Mode, micro-ROS Agent Engine, workspace directory, serial port/baud, sensor models, robot name, and auto-bringup preferences. Git-committed before every action. |
+| **Tier 2: Same File, Robot Sections** | `config/<robot>_config.yaml` -- `linorobot2:` / `nav2:` / `ekf:` / `slam:` | Canonical robot kinematics parameters (2WD/4WD/Mecanum), wheel diameter, track width, wheelbase, sensor configurations (LiDAR, Depth Camera, IMU), Nav2 tuning stacks, and EKF matrices. |
 | **Tier 3: Browser Client Cache** | `localStorage` (`linorobot2_install_mode`, `linorobot2_agent_engine`, `linorobot2_ros_distro`) | Instantaneous UI restoration on page reload, completely eliminating screen flicker or accidental default overrides. |
 
 ### 🐳 Automated Rootless Docker & Engine Auto-Installation

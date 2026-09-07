@@ -99,9 +99,9 @@ don't also update it for the running containers (or vice versa), the
 container has drivers for one sensor and is configured to launch another.
 
 
-## The Solution: `robot_config.yaml` as the Single Source of Truth
+## The Solution: `config/<robot>_config.yaml` as the Single Source of Truth
 
-To resolve the fragmentation between launch arguments, environment variables, and Docker build args, the Linorobot2 ecosystem establishes `~/.config/linorobot2/robot_config.yaml` as the **Single File of Truth**:
+To resolve the fragmentation between launch arguments, environment variables, and Docker build args, the Linorobot2 ecosystem establishes `<linorobot2>/config/<robot>_config.yaml` as the **Single File of Truth**:
 
 ```yaml
 linorobot2:
@@ -117,5 +117,6 @@ linorobot2:
 ### Key Architectural Advantages:
 1. **Zero Shell Footprint**: Completely eliminates `robot.env` and removes all `export LINOROBOT2_*` commands from `~/.bashrc`.
 2. **Unified Launch Dispatch**: `launch_bringup.py` and `launch_nav2.py` dynamically parse `robot_config.yaml` at runtime and pass exact parameters into child nodes without modifying user shell profiles.
-3. **Container Consistency**: Mounted into containers via `- ${HOME}/.config/linorobot2:/home/ros/.config/linorobot2:rw`, ensuring host and container environments execute with identical parameters.
-4. **Live In-Browser Studio**: Console's Settings and Bringup tabs provide an interactive YAML editor with real-time bidirectional syncing, formatting preservation, and 1-click import/export.
+3. **Container Consistency**: The repo's `config/` is mounted into containers via `- ../../../config:/home/ros/linorobot2_ws/src/linorobot2/config:rw`, ensuring host and container environments execute with identical parameters.
+4. **Versioned Configuration**: Console git-commits the file before every action as `config(<robot>): auto-commit before <action>`, so the exact configuration of any past run is recoverable from `git log config/`.
+5. **Live In-Browser Studio**: Console's Settings and Bringup tabs provide an interactive YAML editor with real-time bidirectional syncing, formatting preservation, and 1-click import/export.

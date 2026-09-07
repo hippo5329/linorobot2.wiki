@@ -61,9 +61,9 @@ isolated stack at `tools/linorobot2_console/docker/docker-compose.yaml`:
 - **Single Source of Truth Mount**:
   ```yaml
   volumes:
-    - ${HOME}/.config/linorobot2:/home/ros/.config/linorobot2:rw
+    - ../../../config:/home/ros/linorobot2_ws/src/linorobot2/config:rw
   ```
-- **Config File Injection**: Automatically passes `config_file:=/home/ros/.config/linorobot2/robot_config.yaml`
+- **Config File Injection**: Automatically passes `config_file:=/home/ros/linorobot2_ws/src/linorobot2/config/${ROBOT_NAME:-linorobot2}_config.yaml`
   to `bringup`, `slam`, and `navigate` services.
 - **Fresh Container Verification**: Validated on clean `ros:jazzy-ros-base` images
   with zero environment variables or shell modifications; all hardware kinematics,
