@@ -146,6 +146,38 @@ directory) and micro-ROS agent transport/device/baud, plus:
   directories and active serial ports (`/dev/ttyACM*`, `/dev/ttyUSB*`, `/dev/ttyTHS*`,
   `/dev/serial0`) directly from the browser UI, eliminating manual path typing.
 
+## Virtual gamepad
+
+Driving the robot otherwise needs a physical joystick for the `joy` node, or a terminal running
+`teleop_twist_keyboard`. Neither is available to someone with Console open on a laptop, which is
+the point of a remote cockpit.
+
+The **Virtual gamepad** card on the Teleop tab publishes `/cmd_vel` straight from the page:
+
+- drag the on-screen stick, or use the arrow keys / **WASD** while it has focus
+- it springs back to centre on release, so letting go stops the robot
+- a corner drag is clamped to the unit circle, so a diagonal is not faster than a straight line
+- max linear and angular speeds, and the topic, are editable
+- **Space** stops immediately
+
+Publishing is done by a small persistent `rclpy` node (`gamepad_publisher.py`) that Console feeds
+velocity lines on stdin. Spawning `ros2 topic pub` per stick update is not usable -- node startup
+and discovery cost far more than the interval between updates -- and a held command has to be
+republished anyway, since a base stops when `cmd_vel` goes quiet.
+
+That design carries the **deadman** for free: if the page stops sending for half a second, the
+node commands zero. A closed tab, a sleeping laptop or dropped Wi-Fi stops the robot instead of
+leaving it driving on its last command. The node also publishes a final zero twist on exit, and
+the page kills it on unload.
+
+| Endpoint | Purpose |
+| :--- | :--- |
+| `POST /api/gamepad/start` | Start the publisher node (optional `topic`) |
+| `POST /api/gamepad/cmd` | Send `linear_x` / `linear_y` / `angular_z` |
+| `POST /api/gamepad/kill` | Stop it, leaving the robot stopped |
+
+Pair it with the **Teleop** RViz view above to drive the robot and watch it move on one screen.
+
 ## Single Source of Truth (`config/<robot>_config.yaml`)
 
 Console establishes **`<linorobot2>/config/<robot_name>_config.yaml`** -- inside
@@ -291,6 +323,28 @@ meaningfully heavier than the rest of Console (RViz is a full Qt/OpenGL app)
 -- on a small SBC (4GB-RAM class), prefer the plain `/scan` canvas viewer
 unless you need the full map/costmap/TF view.
 
+### RViz view presets
+
+A bare `rviz2` opens with nothing configured and a `map` fixed frame, so driving the robot
+shows an empty screen. The **View** selector loads a config with `rviz2 -d` instead:
+
+| View | Fixed frame | Shows |
+| :--- | :--- | :--- |
+| **Teleop** | `odom` | Robot model, TF, laser scan, and odometry arrows tracing the path driven |
+| **SLAM** | `map` | Map, scan and robot, for `slam_toolbox` runs |
+| **Navigation** | `map` | Full Nav2 costmaps and plans |
+| **Robot model only** | `base_footprint` | Just the URDF and TF |
+| **Empty RViz** | -- | Add displays by hand |
+
+Pick **Teleop** to watch the robot drive: the fixed frame is `odom`, so the robot moves across
+the view instead of staying pinned under the camera, with red odometry arrows tracing where it
+thinks it went. A missing config file falls back to a bare `rviz2` rather than failing to start.
+
+> The Teleop view is what makes a board running
+> [fake wheel mode](https://github.com/hippo5329/linorobot2_hardware/wiki/Fake-Wheel-Mode)
+> useful: on a bare module with no motors or encoders attached, odometry is the only thing
+> moving, and this is the view that shows it.
+
 ## Automated Testing & Headless Browser Verification
 
 Console includes a comprehensive automated test and verification suite designed for local execution without cloud token overhead:
@@ -419,10 +473,10 @@ Console provides a centralized **Workflow Settings Stack** in the header that pe
   - `Podman (Container)`: Transient rootless container.
   - `Native`: Native ROS 2 node via apt package or `~/uros_ws`.
 - 📦 **Container Registry Mode**:
-  - `Auto (Cluster / Hub)`: Probes the Tailscale cluster registry (`registry-1632.tail711f99.ts.net` / `100.96.255.6:5000`); pulls at high LAN speeds (~50+ MB/s) if online, otherwise seamlessly falls back to Docker Hub.
-  - `Cluster (registry-1632)`: Explicitly pulls from the dedicated Tailscale Docker Registry node with trusted Let's Encrypt TLS.
-  - `Docker Hub (Direct)`: Bypasses cluster probing and pulls official images directly from upstream Docker Hub (`docker.io`).
-  - `Custom...`: Reveals a dynamic `host:port` input for custom or private registries (e.g. `10.1.0.20:5000`).
+  - `Auto (Cluster / Hub)`: Probes the LAN registry host you configured; pulls at high LAN speeds (~50+ MB/s) if it answers, otherwise seamlessly falls back to Docker Hub. With the host field left empty nothing is probed and it goes straight to Docker Hub.
+  - `Cluster / LAN registry`: Reveals the `host:port` field and pulls only from that registry. Behind a TLS-terminating proxy with a valid certificate, Docker and Podman verify it natively — no `--insecure-registry`.
+  - `Docker Hub (Direct)`: Bypasses registry probing and pulls official images directly from upstream Docker Hub (`docker.io`).
+  - `Custom...`: Reveals the same dynamic `host:port` input for custom or private registries (e.g. `192.168.1.50:5000`).
   - Synchronizes bidirectionally with Tab 7 Settings (Micro-ROS agent card) and persists in `config/<robot>_config.yaml` (`console: container_registry`).
 
 ![Console Container Registry](images/console_container_registry_config.png)

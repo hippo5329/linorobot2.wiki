@@ -24,7 +24,7 @@ This fork eliminates `robot.env` and all `~/.bashrc` mutations in favor of **`co
   SLAM + map save, sensors + serial-by-path, navigation with the AI Tuning
   Studio and depth-camera costmap gating, and export / merge of the tuned
   params. Read this first if you're setting up a robot.
-- **[Console](Console)** -- reference for what each tab does, single source of truth (`robot_config.yaml`), zero `.bashrc` footprint, and the design decisions behind it.
+- **[Console](Console)** -- reference for what each tab does, the virtual gamepad and RViz view presets, single source of truth (`robot_config.yaml`), zero `.bashrc` footprint, and the design decisions behind it.
 - **[Docker and Podman](Docker-and-Podman)** -- using linorobot2's own
   `docker/docker-compose.yaml`, either directly or through Console's
   Docker/Podman install mode.
@@ -47,6 +47,11 @@ reading the actual launch files to find out:
 - **[LiDAR over WiFi UDP](LiDAR-over-WiFi-UDP)** -- how
   `linorobot2_hardware`'s firmware-side raw UDP relay works, and how to
   actually consume it on the ROS2 side (nothing else documents this).
+- **[Fake Wheel Mode](https://github.com/hippo5329/linorobot2_hardware/wiki/Fake-Wheel-Mode)**
+  (`linorobot2_hardware` wiki) -- run the whole stack against a bare module with
+  no motors, drivers or encoders attached: `cmd_vel` drives simulated wheels and
+  odometry comes back, so teleop, SLAM and Nav2 work with no robot present.
+  Drive it with Console's virtual gamepad and watch it in the Teleop RViz view.
 - **[Troubleshooting](Troubleshooting)** -- a running list of gotchas found
   while building and testing Console against real hardware.
 
