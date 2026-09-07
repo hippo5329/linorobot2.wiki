@@ -11,6 +11,43 @@ See also: [Console](Console) (reference), [Nav2 Customization Guide](Nav2-Custom
 
 ---
 
+## 0. No robot yet? Start with a simulated one
+
+You do not need motors, encoders or a LiDAR to work through this whole guide. A
+microcontroller on your desk with **nothing wired to it** is enough.
+
+In the [Robot Configuration
+Engine](https://github.com/linorobot/linorobot2_hardware) every reference build
+now starts in **simulation mode**, and two designs are set up for exactly this:
+
+| Reference build | Transport | Gives you |
+| :--- | :--- | :--- |
+| **Simulated Robot · Waveshare GenDrv** | USB serial | Simulated wheels + a simulated LD19 scan |
+| **Simulated Robot · ESP32** | WiFi + LiDAR UDP | The same, with the scan relayed over UDP |
+
+The firmware simulates the drivetrain (`USE_FAKE_WHEEL`) and the LiDAR
+(`USE_FAKE_LD19`): `cmd_vel` drives modelled wheels whose encoders feed the real
+PID, and a raycaster produces a `/scan` of a simple room. `/odom/unfiltered`,
+`/imu/data` and `/scan` all behave like a real robot's.
+
+Flash one, then come back here and follow every step below — bringup, teleop,
+SLAM, map saving, navigation — with no robot present. Drive it with Console's
+[virtual gamepad](Console#virtual-gamepad) and watch it in the
+[Teleop RViz view](Console#rviz-view-presets).
+
+This is the fastest way to learn Console, and it gives you a known-good software
+baseline: when a real motor later misbehaves, you already know the ROS 2 side is
+sound.
+
+> ⚠️ **Turn simulation off before flashing a real robot.** A simulated config
+> looks completely normal and publishes plausible topics, so a wired robot
+> flashed with it will sit still while `/odom` insists it is driving. Untick
+> **Fake wheel mode** and **Fake LD19 LiDAR Mode** in the config engine's
+> *Robot Geometry → Simulation* section — or press **Turn off simulation** in
+> the orange banner — once the drivetrain and LiDAR are actually connected.
+
+---
+
 ## 1. Launch it
 
 **Clone this fork** (branch `console`) into the standard ROS 2 workspace
