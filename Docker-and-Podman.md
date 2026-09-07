@@ -133,3 +133,11 @@ same exec/console pane as everything else. For a full multi-service session
 Tmuxinator directly, or open Console in multiple browser tabs -- each
 `docker compose up <service>` occupies Console's one exec slot per action,
 same as any other long-running command.
+
+
+### Unattended Boot Autostart with Containers
+When using **Podman + systemd** or **Rootless Docker**, enable user lingering so containers launch upon SBC power-on without requiring an active SSH session:
+```bash
+loginctl enable-linger $USER
+```
+Linorobot2 Console's **Robot Boot Autostart** card in the Settings tab can configure this automatically in 1 click.

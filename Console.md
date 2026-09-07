@@ -282,3 +282,48 @@ Docker/Podman is now supported as an Install mode (see
 Tmuxinator profiles the way `docs/docker.md` describes for multi-pane
 dev/hardware/sim sessions -- its per-service Start/Stop buttons cover the
 same ground one service at a time instead.
+
+
+## Header Workflow Control Stack
+
+![Linorobot2 Console Workflow Header](images/console_workflow_header.png)
+
+Console provides a centralized **Workflow Settings Stack** in the header that persists across reloads and synchronizes bidirectionally with the active tabs:
+
+- 🌐 **ROS 2 Distribution**: Switch on the fly between **Jazzy (Ubuntu 24.04 LTS)**, **Lyrical (Ubuntu 26.04 Next-Gen)**, **Rolling (Nightly)**, and **Humble (Container)**.
+- 🚀 **Install & Execution Mode**:
+  - `Native (Direct Host)`: Builds workspace directly on host.
+  - `Docker (Rootless)`: Runs linorobot2 inside isolated containers without root permissions.
+  - `Podman (Rootless)`: Daemonless user-namespace container execution.
+- 🤖 **micro-ROS Agent Runtime Engine**:
+  - `Docker (Rootless)`: Pulls official container image (`microros/micro-ros-agent:$ROS_DISTRO`), skipping source builds.
+  - `Podman + systemd`: Runs micro-ROS agent as a persistent systemd user service surviving reboots and logouts.
+  - `Podman (Container)`: Transient rootless container.
+  - `Native`: Native ROS 2 node via apt package or `~/uros_ws`.
+- ❓ **Guide (Rootless Container Setup)**:
+  1-click modal with copyable installation scripts for Ubuntu/Debian/Pi OS and Podman, plus a live "🔍 Test Daemon" status checker.
+
+![Linux Rootless Container Guide](images/console_rootless_modal.png)
+
+---
+
+## ⚡ Robot Boot Autostart (Unattended Headless Daemon)
+
+![Robot Boot Autostart Card](images/console_autostart_card.png)
+
+For real-world mobile robots, user interaction (SSH login or browser clicks) is often impractical after turning on the robot's power switch. Console provides an integrated **1-Click Robot Boot Autostart Manager** in the **Settings tab**:
+
+### How It Works
+1. **Zero-Login Headless Boot (`enable-linger`)**:
+   Console automatically executes `loginctl enable-linger $USER`. On Linux, this instructs systemd to launch the user service manager immediately upon power-on, before any user logs in.
+2. **Crash & Disconnect Resilience (`Restart=always`)**:
+   If a microcontroller is power-cycled, a USB cord disconnects, or a sensor crashes, systemd automatically restarts the stack after 5 seconds (`RestartSec=5s`).
+3. **Execution Stacks**:
+   - **Full Autonomous Stack**: micro-ROS Agent &rarr; Robot Bringup (Sensors + EKF) &rarr; Nav2 Navigation (with loaded map or SLAM).
+   - **Sensors & Teleop**: micro-ROS Agent &rarr; Robot Bringup.
+   - **Agent Only**: micro-ROS Agent.
+4. **1-Click Management**:
+   - `⚡ Enable Boot Autostart`: Generates launcher script (`~/bin/linorobot2-autostart.sh`), creates user service unit (`~/.config/systemd/user/linorobot2-autostart.service`), sets lingering, and registers the service.
+   - `🛑 Disable Autostart`: Stops and removes the autostart service.
+   - `🔍 Check Status`: Queries live systemd status and active PIDs.
+   - `📜 View Journal Logs`: Streams recent systemd journal logs directly in the browser.
