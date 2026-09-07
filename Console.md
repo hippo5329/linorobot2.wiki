@@ -10,6 +10,8 @@ the browser over Server-Sent Events, and a plain JavaScript frontend that
 builds the actual commands. Console and config-engine are fully independent
 at runtime -- neither calls the other's API.
 
+![Linorobot2 Console Overview](images/console_full_verified.png)
+
 ## Running it
 
 ```bash
@@ -36,12 +38,16 @@ to install first; it's plain Python 3 + a browser.
   one-time file read, not a live API call) to pre-fill base type, agent
   transport/baud, and whether an IMU/magnetometer is configured.
 
+![Console Install Tab](images/console_tab_install.png)
+
 **Bringup & Auto-Bringup** -- Tracked in its own dedicated `bringup` runner slot
 (independent of the `main` and `agent` slots). Console features **Automatic Bringup**:
 actions that require the robot hardware/base stack (Teleop, SLAM, Navigation,
 Magnetometer Calibration) automatically verify if Bringup is running. If not, Console
 automatically starts Bringup in the background (using modular `launch_bringup.py`), waits
 for node and agent initialization, and then launches the requested action in the `main` slot.
+
+![Console Bringup Tab](images/console_tab_bringup.png)
 
 **Multi-Distro Support** -- Dynamic ROS 2 distribution support for **Jazzy**, **Lyrical**,
 and **Rolling**. A live header selector adapts environment variables (`$ROS_DISTRO`),
@@ -51,6 +57,8 @@ package names, and Git branch fallbacks (`$ROS_DISTRO` -> `main` -> `jazzy`).
 a temp params file and passed to `teleop_twist_joy` directly (bypassing
 `joy_teleop.launch.py`'s hardcoded config path, which has no launch argument
 to override it).
+
+![Console Teleop Tab](images/console_tab_teleop.png)
 
 **SLAM & Nav** -- SLAM, map saving, and navigation. Includes an **in-browser Nav2
 YAML Parameter Editor** with dedicated per-distro configurations (`nav2_jazzy.yaml`,
@@ -89,6 +97,8 @@ patcher -- no `pyyaml` dependency -- that edits `nav2_*.yaml`, `ekf_*.yaml`, and
   matched stack (base params, drive-specific EKF, Nav2, SLAM, sensor bringup)
   for one-click deploy. Endpoint `POST /api/ai/robot_builder`.
 
+![Console SLAM & Nav Tab](images/console_tab_slam-nav.png)
+
 **Drive-specific EKF** -- `ekf_2wd.yaml` / `ekf_4wd.yaml` set `odom0_config`
 `v_y = false` (differential/skid robots must not fuse lateral velocity -- wheel
 slip during in-place spins otherwise integrates into phantom sideways drift,
@@ -120,6 +130,8 @@ works from any browser on the network, unlike the LiDAR driver's own bundled
 `view_*` launch files (which just open a local RViz window on the robot
 computer's own display).
 
+![Console Sensors & LiDAR Tab](images/console_tab_lidar.png)
+
 **Clean Hardware Decoupling** -- Microcontroller pinouts, electrical rule checks, and firmware compilation/flashing are managed in `linorobot2_hardware`'s standalone Robot Configuration Engine. Console cleanly integrates via the **Import Profile** button on the Install tab, directly reading `custom/<robot>_config.h` or `robot_config.yaml` to configure base drive kinematics, dimensions, micro-ROS agent transport/baud, and sensors without runtime cross-repo coupling.
 
 **Settings** -- workspace path (default `~/linorobot2_ws`, works with any
@@ -128,6 +140,8 @@ directory) and micro-ROS agent transport/device/baud, plus:
   interactive YAML editor for the single file of truth with live syntax
   validation, 1-click **Save Configuration** (persists directly to disk), and
   **Download YAML** export.
+
+![Console Settings Tab & Unified robot_config.yaml Studio](images/console_tab_settings.png)
 - **Clickable Path & Serial Port Pickers**: Modal pickers that scan filesystem
   directories and active serial ports (`/dev/ttyACM*`, `/dev/ttyUSB*`, `/dev/ttyTHS*`,
   `/dev/serial0`) directly from the browser UI, eliminating manual path typing.

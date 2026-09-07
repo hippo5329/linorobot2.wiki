@@ -42,13 +42,16 @@ When running development containers and micro-ROS agents on Linux, always prefer
 
 ## micro-ROS Agent Port Conflict Resolution
 
-Before launching a containerized micro-ROS agent, ensure no competing process is holding the serial port:
+![micro-ROS Agent Port Conflict Modal](images/console_agent_port_conflict_modal.png)
+
+Before launching a containerized micro-ROS agent, Console and the Configuration Engine perform pre-flight checks to ensure no competing process, background container, or debug terminal is holding the serial port:
 ```bash
 # Check and kill lingering processes on the port
 fuser -k -TERM /dev/ttyUSB0 || fuser -k -TERM /dev/ttyACM0
 # Allow kernel serial driver to settle
 sleep 0.5
 ```
+Both web applications feature interactive pre-flight conflict detection and a 1-click **🛑 Release Port** button to automatically terminate conflicting containers and processes.
 
 ## Dedicated Console Docker Compose Stack
 
