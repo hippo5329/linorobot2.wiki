@@ -139,6 +139,25 @@ Tmuxinator directly, or open Console in multiple browser tabs -- each
 same as any other long-running command.
 
 
+## Tailscale Cluster Docker Registry (`registry-1632.tail711f99.ts.net`)
+
+To accelerate multi-node matrix tests, avoid Docker Hub pull rate limits (`toomanyrequests: You have reached your unauthenticated pull rate limit`), and enable instant image distribution across the cluster, a dedicated Docker Registry is deployed on node `a20` and exposed via Tailscale:
+
+| Attribute | Details |
+| :--- | :--- |
+| **Endpoint (Tailscale HTTPS)** | `https://registry-1632.tail711f99.ts.net/` (Port 443) |
+| **Host Fallback (LAN HTTP)** | `http://100.96.255.6:5000/` |
+| **Pre-Seeded Images** | `linorobot2-builder:latest` (PlatformIO, CMake, micro-ROS IDL tools)<br/>`microros/micro-ros-agent:jazzy` (and supported distros) |
+| **TLS Certificate** | Automatically provisioned Let's Encrypt certificates via Tailscale Serve (`ts-serve`). Passes Docker/Podman native verification out of the box with **zero `--insecure-registry` configuration**. |
+| **Download Speed** | ~50+ MB/s over LAN/Tailnet mesh connections. |
+
+### Configurable Registry in Console & Config Engine
+In both **Linorobot2 Console** and **Robot Configuration Engine**, the container registry can be set via the Header Workflow Stack (`📦 Registry:`) or in the Settings tab:
+- **`auto`**: Smart auto-detection. Probes `registry-1632.tail711f99.ts.net` and `100.96.255.6:5000`; if online, pulls from the cluster registry; if offline, pulls from upstream Docker Hub.
+- **`cluster`**: Explicitly forces pulling from `registry-1632.tail711f99.ts.net`.
+- **`dockerhub`**: Bypasses cluster probing and pulls directly from official Docker Hub.
+- **`custom`**: Allows entering an arbitrary `host:port` registry URL.
+
 ### Unattended Boot Autostart with Containers
 When using **Podman + systemd** or **Rootless Docker**, enable user lingering so containers launch upon SBC power-on without requiring an active SSH session:
 ```bash

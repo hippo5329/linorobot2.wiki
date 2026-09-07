@@ -351,6 +351,12 @@ branch** its config commits land on:
   field) checks it out, creating it if it does not exist.
 - **`= name`**: sets the branch to the robot name and checks it out -- one click
   to give a robot its own branch.
+- 🏷️ **Git 7-Digit Version Badge (`#git-version-badge`)**:
+  - Displays the 7-character commit SHA of the current working tree (e.g. `73adcc2`).
+  - **Live Dirty State**: Highlights in warning amber (`.dirty`) when uncommitted changes or unstaged modifications are present.
+  - **Interactive Commit Popover (`#git-version-popover`)**: Clicking the badge toggles a detailed popover displaying the active branch name, configured remotes (`origin`, `gitea-1632`), and a chronological log of the last 10 commits with relative timestamps.
+
+![Console Git Version Badge](images/console_git_version_badge.png)
 
 Because the config is committed before every action, `git log config/` is a
 complete record of which settings each run used:
@@ -412,6 +418,14 @@ Console provides a centralized **Workflow Settings Stack** in the header that pe
   - `Podman + systemd`: Runs micro-ROS agent as a persistent systemd user service surviving reboots and logouts.
   - `Podman (Container)`: Transient rootless container.
   - `Native`: Native ROS 2 node via apt package or `~/uros_ws`.
+- 📦 **Container Registry Mode**:
+  - `Auto (Cluster / Hub)`: Probes the Tailscale cluster registry (`registry-1632.tail711f99.ts.net` / `100.96.255.6:5000`); pulls at high LAN speeds (~50+ MB/s) if online, otherwise seamlessly falls back to Docker Hub.
+  - `Cluster (registry-1632)`: Explicitly pulls from the dedicated Tailscale Docker Registry node with trusted Let's Encrypt TLS.
+  - `Docker Hub (Direct)`: Bypasses cluster probing and pulls official images directly from upstream Docker Hub (`docker.io`).
+  - `Custom...`: Reveals a dynamic `host:port` input for custom or private registries (e.g. `10.1.0.20:5000`).
+  - Synchronizes bidirectionally with Tab 7 Settings (Micro-ROS agent card) and persists in `config/<robot>_config.yaml` (`console: container_registry`).
+
+![Console Container Registry](images/console_container_registry_config.png)
 - ❓ **Guide (Rootless Container Setup & Auto-Setup)**:
   Interactive modal with copyable installation scripts for Ubuntu/Debian/Pi OS and Podman, a live "🔍 Test Daemon" status checker, and a **1-Click "⚡ Setup Rootless Now"** automation button.
 
