@@ -36,8 +36,9 @@ differs from the runtime env vars.
 
 When running development containers and micro-ROS agents on Linux, always prefer **Rootless Docker** or **Rootless Podman**:
 - **Host Permission Isolation**: Rootless containers map UID 0 inside the container to the unprivileged host user (`UID 1000`), ensuring all build artifacts and logs remain editable without `sudo`.
-- **Systemd User Linger**: Ensure user lingering is enabled via `loginctl enable-linger $USER` so background agent services persist across terminal disconnects.
-- **Socket Configuration**: Point docker clients to `export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/docker.sock"`.
+- **Systemd User Linger**: Ensure user lingering is enabled via `loginctl enable-linger $USER` so background agent services persist across terminal disconnects and power-cycles.
+- **Socket Configuration**: Point docker clients to `export DOCKER_HOST="unix://${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/docker.sock"`.
+- **Automated Setup in Web UIs**: Both Linorobot2 Console and Robot Configuration Engine automatically detect whether rootless Docker is active on Linux. If inactive, they provide 1-click automated setup (`dockerd-rootless-setuptool.sh install -f`) and auto-install Docker/Podman if not found on the host system.
 
 ## micro-ROS Agent Port Conflict Resolution
 

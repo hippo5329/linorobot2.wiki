@@ -284,7 +284,7 @@ dev/hardware/sim sessions -- its per-service Start/Stop buttons cover the
 same ground one service at a time instead.
 
 
-## Header Workflow Control Stack
+## Header Workflow Control Stack & State Resumption
 
 ![Linorobot2 Console Workflow Header](images/console_workflow_header.png)
 
@@ -296,14 +296,31 @@ Console provides a centralized **Workflow Settings Stack** in the header that pe
   - `Docker (Rootless)`: Runs linorobot2 inside isolated containers without root permissions.
   - `Podman (Rootless)`: Daemonless user-namespace container execution.
 - 🤖 **micro-ROS Agent Runtime Engine**:
-  - `Docker (Rootless)`: Pulls official container image (`microros/micro-ros-agent:$ROS_DISTRO`), skipping source builds.
+  - `Docker (Rootless)`: Pulls official container image (`microros/micro-ros-agent:$ROS_DISTRO`), skipping lengthy source compilation.
   - `Podman + systemd`: Runs micro-ROS agent as a persistent systemd user service surviving reboots and logouts.
   - `Podman (Container)`: Transient rootless container.
   - `Native`: Native ROS 2 node via apt package or `~/uros_ws`.
-- ❓ **Guide (Rootless Container Setup)**:
-  1-click modal with copyable installation scripts for Ubuntu/Debian/Pi OS and Podman, plus a live "🔍 Test Daemon" status checker.
+- ❓ **Guide (Rootless Container Setup & Auto-Setup)**:
+  Interactive modal with copyable installation scripts for Ubuntu/Debian/Pi OS and Podman, a live "🔍 Test Daemon" status checker, and a **1-Click "⚡ Setup Rootless Now"** automation button.
 
 ![Linux Rootless Container Guide](images/console_rootless_modal.png)
+
+### 🔄 Automatic Setup Resumption (3-Tier Persistence)
+
+When you relaunch the Web UI, reload the browser tab, or restart the robot computer, Console **completely resumes your setup without resetting to defaults**:
+
+| Persistence Tier | Storage File / Mechanism | Preserved Attributes |
+| :--- | :--- | :--- |
+| **Tier 1: Server Config** | `tools/linorobot2_console/web/console_config.json` | Selected ROS 2 Distro, Install Mode, micro-ROS Agent Engine, workspace directory, serial port/baud, sensor models, robot name, and auto-bringup preferences. |
+| **Tier 2: Single Source of Truth** | `~/.config/linorobot2/robot_config.yaml` | Canonical robot kinematics parameters (2WD/4WD/Mecanum), wheel diameter, track width, wheelbase, sensor configurations (LiDAR, Depth Camera, IMU), Nav2 tuning stacks, and EKF matrices. |
+| **Tier 3: Browser Client Cache** | `localStorage` (`linorobot2_install_mode`, `linorobot2_agent_engine`, `linorobot2_ros_distro`) | Instantaneous UI restoration on page reload, completely eliminating screen flicker or accidental default overrides. |
+
+### 🐳 Automated Rootless Docker & Engine Auto-Installation
+
+Running Docker rootless on the robot SBC prevents file permission conflicts (`root:root` locked workspace directories) when using volume mounts. Console provides complete zero-touch management:
+1. **Automated Boot Configuration**: On server startup on Linux, if standard Docker is detected without a rootless user daemon, Console automatically initializes `dockerd-rootless-setuptool.sh install -f`, enables user lingering via `loginctl enable-linger $USER`, and activates the user `docker.service`.
+2. **1-Click Modal Setup**: Inside the `#modal-rootless-docker` guide, pressing **⚡ Setup Rootless Now** triggers the backend `/api/docker/setup_rootless` installer with real-time UI feedback.
+3. **Automated Engine Installation**: If the robot SBC lacks Docker or Podman, selecting the container mode automatically invokes `/api/container/install` to install the required packages using the host package manager (`apt`, `dnf`, or `pacman`).
 
 ---
 
