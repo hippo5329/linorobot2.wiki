@@ -13,13 +13,15 @@ See also: [Console](Console) (reference), [Nav2 Customization Guide](Nav2-Custom
 
 ## 1. Launch it
 
-**Clone this fork** (branch `console`) anywhere — no build, no `rosdep`, no
-`install.bash` / setup script to run first. The Console is plain Python 3
-stdlib; it does the ROS 2 install *for you* later from the Install tab.
+**Clone this fork** (branch `console`) into the standard ROS 2 workspace
+source directory — no build, no `rosdep`, no `install.bash` / setup script
+to run first. The Console is plain Python 3 stdlib; it does the ROS 2
+install *for you* later from the Install tab.
 
 ```bash
-git clone -b console https://github.com/hippo5329/linorobot2.git
-cd linorobot2/tools/linorobot2_console/web
+mkdir -p ~/linorobot2_ws/src
+git clone -b console https://github.com/hippo5329/linorobot2.git ~/linorobot2_ws/src/linorobot2
+cd ~/linorobot2_ws/src/linorobot2/tools/linorobot2_console/web
 python3 server.py 8090          # any port; 8090 is the default
 ```
 
