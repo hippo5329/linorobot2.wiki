@@ -47,6 +47,7 @@ reading the actual launch files to find out:
 - **[LiDAR over WiFi UDP](LiDAR-over-WiFi-UDP)** -- how
   `linorobot2_hardware`'s firmware-side raw UDP relay works, and how to
   actually consume it on the ROS2 side (nothing else documents this).
+- **[Full SLAM & Nav2 with Fake Hardware](SLAM-and-Nav2-with-Fake-Hardware)** -- step-by-step tutorial running full SLAM mapping, map saving, and Nav2 autonomous navigation on a bare microcontroller using Fake Wheel Mode and Fake LD19 LiDAR simulation.
 - **[Fake Wheel Mode](https://github.com/hippo5329/linorobot2_hardware/wiki/Fake-Wheel-Mode)**
   (`linorobot2_hardware` wiki) -- run the whole stack against a bare module with
   no motors, drivers or encoders attached: `cmd_vel` drives simulated wheels and
